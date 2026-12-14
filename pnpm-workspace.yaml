@@ -73,3 +73,42 @@ minimumReleaseAgeExclude:
   - '@nestjs/platform-ws@11.1.28'
   - '@nestjs/testing@11.1.28'
   - '@nestjs/websockets@11.1.28'
+  - vite@7.3.2
+  - esbuild@0.28.1
+  - vite@7.3.5
+  - multer@2.3.0
+  - multer@2.4.0
+  - js-yaml@5.4.1
+  - fast-uri@3.1.8
+  - brace-expansion@1.1.21
+  - brace-expansion@2.1.7
+  - brace-expansion@5.0.12
+  - brace-expansion@1.1.20
+  - brace-expansion@2.1.6
+  - brace-expansion@5.0.11
+  - brace-expansion@1.1.19
+  - brace-expansion@2.1.5
+  - brace-expansion@5.0.10
+  - '@grpc/grpc-js@1.14.5'
+  - source-map-js@1.2.2
+  - tinypool@2.1.1
+  - tinypool@2.1.2
+  - vite@7.3.7
+  - markdown-it@14.3.3
+  - zod@4.6.6
+  - body-parser@2.4.0
+  - undici@6.29.1
+  - multer@2.5.0
+  - fast-uri@3.1.9
+  - systeminformation@5.33.14
+  - systeminformation@5.33.13
+  - systeminformation@5.33.16
+  - qs@6.16.1
+  - minimatch@11.0.1
+  - glob@13.0.7
+  - glob@14.0.6
+  - cross-spawn@7.1.0
+  - ws@8.23.0
+  - minimatch@11.0.8
+  - terser@5.51.3
+  - cross-spawn@7.1.1
