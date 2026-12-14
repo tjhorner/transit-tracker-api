@@ -956,6 +956,74 @@ describe("GTFS E2E test", () => {
       })
 
       // Tests for fallback delay from previous stop updates
+      describe("with realtimeTripIdColumn quirk", () => {
+        async function getCity2AtNanaa() {
+          const trips = await getTripSchedule("testfeed:CITY,testfeed:NANAA")
+          return trips.find((trip) => trip.tripId === "testfeed:CITY2")
+        }
+
+        test("matches a trip update by the alternate trip ID", async () => {
+          const staticTrip = await getCity2AtNanaa()
+          expect(staticTrip).toBeDefined()
+          expect(staticTrip!.isRealtime).toBe(false)
+
+          const delaySeconds = 60
+          fakeGtfs.setTripUpdates([
+            {
+              trip: {
+                tripId: "C2",
+                scheduleRelationship:
+                  GtfsRt.TripDescriptor.ScheduleRelationship.SCHEDULED,
+              },
+              stopTimeUpdate: [
+                {
+                  stopId: "NANAA",
+                  arrival: { delay: delaySeconds },
+                  departure: { delay: delaySeconds },
+                },
+              ],
+            },
+          ])
+
+          const trip = await getCity2AtNanaa()
+          expect(trip).toBeDefined()
+          expect(trip!.isRealtime).toBe(true)
+          expect(trip!.arrivalTime).toBe(staticTrip!.arrivalTime + delaySeconds)
+          expect(trip!.departureTime).toBe(
+            staticTrip!.departureTime + delaySeconds,
+          )
+        })
+
+        test("prefers a trip update matching the full trip ID", async () => {
+          const staticTrip = await getCity2AtNanaa()
+          expect(staticTrip).toBeDefined()
+
+          const updateForStop = (tripId: string, delay: number) => ({
+            trip: {
+              tripId,
+              scheduleRelationship:
+                GtfsRt.TripDescriptor.ScheduleRelationship.SCHEDULED,
+            },
+            stopTimeUpdate: [
+              {
+                stopId: "NANAA",
+                arrival: { delay },
+                departure: { delay },
+              },
+            ],
+          })
+
+          fakeGtfs.setTripUpdates([
+            updateForStop("C2", 600),
+            updateForStop("CITY2", 120),
+          ])
+
+          const trip = await getCity2AtNanaa()
+          expect(trip!.isRealtime).toBe(true)
+          expect(trip!.arrivalTime).toBe(staticTrip!.arrivalTime + 120)
+        })
+      })
+
       test("with fallback delay from previous stop", async () => {
         const delaySeconds = 120
         fakeGtfs.setTripUpdates([

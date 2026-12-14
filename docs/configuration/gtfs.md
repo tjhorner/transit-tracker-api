@@ -147,3 +147,19 @@ Even though GTFS is a standard, some agencies will have slight variations in the
 By default, the API will only apply GTFS-RT Trip Updates to trips that exactly match a trip ID in the static GTFS feed. However, some agencies (like NYC MTA) will use different trip IDs in their GTFS-RT feeds that don't exactly match the static feed. This is usually due to operational reasons.
 
 If `fuzzyMatchTripUpdates` is enabled, the API will instead match Trip Updates based on a partial match of the trip ID. For example, if a Trip Update has a trip ID of `12345`, it will match a static GTFS trip with an ID of `12345-ABCD`.
+
+### `realtimeTripIdColumn`
+
+Some agencies publish an alternate trip ID in a non-standard `trips.txt` column, and their GTFS-RT feed uses that ID for some trips instead of `trip_id`. Set `realtimeTripIdColumn` to the name of that column to match Trip Updates by either ID. The API tries `trip_id` first and only falls back to the alternate ID if no Trip Update matches.
+
+For example, CTA's GTFS-RT feed sometimes uses the value from the `schd_trip_id` column:
+
+```yaml
+feeds:
+  cta:
+    gtfs:
+      quirks:
+        realtimeTripIdColumn: schd_trip_id
+```
+
+Unlike `fuzzyMatchTripUpdates`, this is an exact match, so a short ID can't be applied to an unrelated trip whose ID happens to contain it. The alternate IDs are stored during import, and an unchanged static feed isn't re-imported. After enabling this option, force a re-import of that feed (for example, `pnpm cli sync --force --feed cta`).

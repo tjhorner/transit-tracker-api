@@ -202,7 +202,8 @@ CREATE TABLE public.trips (
     route_id text,
     service_id text,
     trip_headsign text,
-    direction_id integer
+    direction_id integer,
+    realtime_trip_id text
 )
 PARTITION BY LIST (feed_code);
 
@@ -461,4 +462,5 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('20251120062000'),
     ('20260331100000'),
     ('20260331100001'),
-    ('20261111054327');
+    ('20261111054327'),
+    ('20261214204713');

@@ -3,6 +3,8 @@ feeds:
     name: Test Feed
     description: Test Feed Description
     gtfs:
+      quirks:
+        realtimeTripIdColumn: rt_trip_id
       static:
         url: http://127.0.0.1:3123/feeds/gtfs-feed.zip
         headers:

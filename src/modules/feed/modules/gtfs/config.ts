@@ -18,6 +18,7 @@ export const GtfsConfigSchema = z.strictObject({
   quirks: z
     .object({
       fuzzyMatchTripUpdates: z.boolean().optional(),
+      realtimeTripIdColumn: z.string().optional(),
     })
     .optional(),
   static: FetchConfigOrUrlSchema,

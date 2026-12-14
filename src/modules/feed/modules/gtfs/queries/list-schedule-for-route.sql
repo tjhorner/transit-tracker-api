@@ -51,7 +51,7 @@ final_active_services AS (
 ),
 route_trips AS (
     -- Fetch trips for the specific route and active services
-    SELECT t.trip_id, t.trip_headsign, t.direction_id, r.route_short_name, r.route_long_name, r.route_id
+    SELECT t.trip_id, t.realtime_trip_id, t.trip_headsign, t.direction_id, r.route_short_name, r.route_long_name, r.route_id
     FROM "trips" t
     JOIN "routes" r ON t.route_id = r.route_id
     WHERE t.route_id = :routeId!
@@ -65,6 +65,7 @@ route_trips AS (
 -- Fetch stop_times with stop_timezone and route_short_name
 SELECT 
     st.trip_id,
+    rt.realtime_trip_id,
     st.stop_id,
     st.stop_sequence,
     rt.direction_id::text,

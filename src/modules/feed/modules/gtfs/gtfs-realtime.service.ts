@@ -277,25 +277,23 @@ export class GtfsRealtimeService {
     stopTimeUpdate: DeepReadonly<IStopTimeUpdate> | undefined
     vehicle: string | null
   } {
-    // Look up candidates from the index by exact trip ID
-    let tripUpdate: DeepReadonly<ITripUpdate> | undefined
-    const exactCandidates = tripUpdateIndex.get(trip.trip_id)
-    if (exactCandidates) {
-      tripUpdate = exactCandidates.find(
-        (update) =>
-          update.trip.startDate === trip.start_date || !update.trip.startDate,
-      )
+    const isSameServiceDay = (update: DeepReadonly<ITripUpdate>) =>
+      update.trip.startDate === trip.start_date || !update.trip.startDate
+
+    // Look up candidates from the index by exact trip ID, then by the
+    // alternate realtime trip ID if the feed provides one
+    let tripUpdate = tripUpdateIndex.get(trip.trip_id)?.find(isSameServiceDay)
+    if (!tripUpdate && trip.realtime_trip_id) {
+      tripUpdate = tripUpdateIndex
+        .get(trip.realtime_trip_id)
+        ?.find(isSameServiceDay)
     }
 
     // Fall back to fuzzy match if enabled and no exact match found
     if (!tripUpdate && this.config.quirks?.fuzzyMatchTripUpdates) {
       for (const [tripId, candidates] of tripUpdateIndex) {
         if (trip.trip_id.includes(tripId)) {
-          tripUpdate = candidates.find(
-            (update) =>
-              update.trip.startDate === trip.start_date ||
-              !update.trip.startDate,
-          )
+          tripUpdate = candidates.find(isSameServiceDay)
           if (tripUpdate) break
         }
       }

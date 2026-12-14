@@ -540,14 +540,35 @@ export class GtfsSyncService {
     }))
   }
 
-  private importTrips(client: PoolClient, tripsPath: string): Promise<void> {
-    return this.importGtfsFile(client, "trips", tripsPath, (row) => ({
-      route_id: row.route_id,
-      service_id: row.service_id,
-      trip_id: row.trip_id,
-      trip_headsign: row.trip_headsign,
-      direction_id: row.direction_id,
-    }))
+  private async importTrips(
+    client: PoolClient,
+    tripsPath: string,
+  ): Promise<void> {
+    const realtimeTripIdColumn = this.config.quirks?.realtimeTripIdColumn
+    let realtimeTripIdCount = 0
+
+    await this.importGtfsFile(client, "trips", tripsPath, (row) => {
+      const realtimeTripId = realtimeTripIdColumn
+        ? row[realtimeTripIdColumn]
+        : undefined
+      if (realtimeTripId) realtimeTripIdCount++
+
+      return {
+        route_id: row.route_id,
+        service_id: row.service_id,
+        trip_id: row.trip_id,
+        trip_headsign: row.trip_headsign,
+        direction_id: row.direction_id,
+        realtime_trip_id: realtimeTripId,
+      }
+    })
+
+    if (realtimeTripIdColumn && realtimeTripIdCount === 0) {
+      this.logger.warn(
+        { column: realtimeTripIdColumn },
+        "No trips had a value in the configured realtimeTripIdColumn; realtime matching will use trip_id only",
+      )
+    }
   }
 
   private importFrequencies(

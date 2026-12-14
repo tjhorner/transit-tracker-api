@@ -425,14 +425,20 @@ feeds:
 
 Chicago, Illinois, USA
 
+> **Requires an API key** for real-time data. [Request one here](https://www.transitchicago.com/developers/gtfsrealtimeapply/).
+
 ```yaml
 feeds:
   cta:
     name: Chicago Transit Authority
     description: Chicago, Illinois, USA
     gtfs:
+      quirks:
+        realtimeTripIdColumn: schd_trip_id
       static:
         url: https://www.transitchicago.com/downloads/sch_data/google_transit.zip
+      rtTripUpdates:
+        url: https://transitdata.transitchicago.com/GtfsRealtime/TripUpdates.pb?key=YOUR_API_KEY
 ```
 
 ## Ilévia
