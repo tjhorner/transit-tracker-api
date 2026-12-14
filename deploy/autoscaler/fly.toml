@@ -27,18 +27,11 @@ primary_region = "sjc"
   # Stop machines with fewest connections first
   FAS_STOP_METRIC_PROMETHEUS_QUERY = 'sum by (instance) (fly_app_concurrency{app="transit-tracker-api"})'
 
-  # Divisor = non-idle jiffies/s one pool machine produces at its CPU target:
-  #   0.05   (~5% headroom)  x 2 vCPU x 99.75 = 9.98   -> 10
-  # Baseline (6.25%/vCPU) is ~12.47 jps, so divisor 12 keeps a machine just under baseline.
-  #
-  # Split min/max creates a hysteresis band to stop 2<->1 flapping. The old rate[10m]
-  # query made this worse: VM held a stopped machine's load flat for the full window,
-  # so the sum double-counted it (cpu_jps peaked ~12.4) and bounced the count back up.
-  # increase[10m]/600 decays that tail smoothly, so the survivor's rising load and the
-  # stopped tail roughly cancel and the transient peak is largely gone. Band kept as-is
-  # for now (UP above 14, DOWN at 12)
-  FAS_MIN_STARTED_MACHINE_COUNT = "max(1, min(5, ceil(cpu_jps / 14)))"
-  FAS_MAX_STARTED_MACHINE_COUNT = "max(1, min(5, ceil(cpu_jps / 12)))"
+  # Divisor = non-idle jiffies/s one shared-cpu-4x pool machine produces at its CPU baseline:
+  #   0.0625 (6.25%/vCPU) x 4 vCPU x 99.75 = ~24.9 jps
+  # Split min/max is a hysteresis band to stop 2<->1 flapping: scale up above 28, down at 24.
+  FAS_MIN_STARTED_MACHINE_COUNT = "max(1, min(5, ceil(cpu_jps / 28)))"
+  FAS_MAX_STARTED_MACHINE_COUNT = "max(1, min(5, ceil(cpu_jps / 24)))"
 
 [metrics]
   port = 9090

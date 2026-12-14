@@ -52,5 +52,5 @@ kill_timeout = "1m"
   path = "/metrics"
 
 [[vm]]
-  size = "shared-cpu-2x"
+  size = "shared-cpu-4x"
   memory = "1gb"
